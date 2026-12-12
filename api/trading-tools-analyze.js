@@ -15,10 +15,10 @@ export default async function handler(req, res) {
       "Jangan mengarang harga, indikator, berita, kalender ekonomi, order flow, atau data real-time yang tidak diberikan. Jika data tidak cukup, pilih WAIT dan jelaskan data yang kurang. Jangan menjanjikan profit. Ini analisis skenario, bukan kepastian atau nasihat investasi."
     ].join("\n\n");
     // Normalize GEMINI_MODEL if Vercel contains "models/<id>" or a full resource path.
-    const configuredModel = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+    const configuredModel = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
     const model = configuredModel.split("/models/").pop().replace(/^models\//, "").replace(/:generateContent$/, "").trim();
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) {
-      return res.status(500).json({ error: "Format GEMINI_MODEL tidak valid. Isi dengan gemini-2.5-flash tanpa awalan models/." });
+      return res.status(500).json({ error: "Format GEMINI_MODEL tidak valid. Isi dengan gemini-3.5-flash-lite tanpa awalan models/." });
     }
     const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(key);
     const response = await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.25,maxOutputTokens:1800}}) });
