@@ -133,8 +133,8 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
     <div class="field"><label>Harga Saat Ini (opsional)</label><input type="number" id="aPrice" step="any" placeholder="Masukkan harga terbaru"></div>
     <div class="field full"><label>Konteks / Data Tambahan (opsional)</label><textarea id="aContext" placeholder="Tempel struktur market, trend HTF, area OB/FVG/SNR, RSI, berita ekonomi, Actual/Forecast/Previous, yield, DXY, dan data lain yang kamu punya."></textarea></div>
    </div>
-   <div class="btn-row"><button class="btn" id="loadMarket">↻ AMBIL DATA PASAR</button><button class="btn primary" id="runAi">✦ ANALISA SEKARANG</button><button class="btn" id="clearAi">Bersihkan</button></div>
-   <div class="result-box" style="margin-top:12px"><div class="panel-head"><div class="panel-title">Live Market Snapshot</div><span id="marketStatus" class="tag">BELUM DIMUAT</span></div><div class="result-grid"><div class="result-tile"><span>XAUUSD PRICE</span><b id="marketPrice">—</b></div><div class="result-tile"><span>PERUBAHAN HARIAN</span><b id="marketChange">—</b></div><div class="result-tile"><span>DATA TIME</span><b id="marketTime">—</b></div></div><div id="marketSummary" class="panel-note" style="margin-top:10px">Tekan AMBIL DATA PASAR untuk mengambil candle dan indikator otomatis.</div></div>
+   <div class="btn-row"><span class="tag" id="marketAutoLabel">AUTO REFRESH 60 DETIK</span><button class="btn primary" id="runAi">✦ ANALISA SEKARANG</button><button class="btn" id="clearAi">Bersihkan</button></div>
+   <div class="result-box" style="margin-top:12px"><div class="panel-head"><div class="panel-title">Live Market Snapshot</div><span id="marketStatus" class="tag">BELUM DIMUAT</span></div><div class="result-grid"><div class="result-tile"><span>XAUUSD PRICE</span><b id="marketPrice">—</b></div><div class="result-tile"><span>PERUBAHAN HARIAN</span><b id="marketChange">—</b></div><div class="result-tile"><span>DATA TIME</span><b id="marketTime">—</b></div></div><div id="marketSummary" class="panel-note" style="margin-top:10px">Data pasar dimuat otomatis saat halaman dibuka dan diperbarui berkala.</div></div>
    <div class="notice">Data teknikal berasal dari Yahoo Finance (simbol XAUUSD=X), bukan feed broker Exness. Feed ini dapat tertunda dan bukan tick real-time. Data fundamental diambil dari Fundamental Radar jika endpoint tersedia. Periksa sumber dan waktu pembaruan sebelum mengambil keputusan.</div>
   </div>
   <div class="panel span-7"><div class="panel-head"><div class="panel-title">AI Market Assessment</div><span id="aiStatus" class="tag">WAITING FOR INPUT</span></div><div id="aiOutput" class="ai-output"><div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div></div></div>
@@ -189,8 +189,10 @@ $("calcRisk").addEventListener("click",calcRisk);
 
 function mdLite(s){let x=escapeHtml(s);x=x.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/^[-•] (.*)$/gm,"<li>$1</li>").replace(/(?:<li>.*?<\/li>\n?)+/gs,m=>"<ul>"+m+"</ul>").replace(/\n\n/g,"</p><p>").replace(/\n/g,"<br>");return "<p>"+x+"</p>"}
 let latestMarketData=null;
+let marketFetchInProgress=false;
 async function loadMarketData(){
- const b=$("loadMarket");b.disabled=true;b.textContent="MENGAMBIL DATA...";
+ if(marketFetchInProgress)return latestMarketData;
+ marketFetchInProgress=true;
  $("marketStatus").textContent="MENGAMBIL DATA";
  try{
   const r=await fetch("/api/market-data?symbol=XAUUSD",{cache:"no-store"});
@@ -202,13 +204,12 @@ async function loadMarketData(){
   $("aPrice").value=Number(d.price).toFixed(2);
   $("marketStatus").textContent=d.quality==="fresh"?"DATA TERSEDIA":"DATA TERBATAS";
   $("marketSummary").textContent=d.summary||"Candle dan indikator berhasil diproses.";
-  $("aContext").value=[ $("aContext").value.trim(),d.aiContext ].filter(Boolean).join("\n\n");
   return d;
  }catch(e){latestMarketData=null;$("marketStatus").textContent="GAGAL";$("marketSummary").textContent=e.message;throw e}
  finally{b.disabled=false;b.textContent="↻ AMBIL DATA PASAR"}
 }
 $("loadMarket").addEventListener("click",async()=>{try{await loadMarketData()}catch(e){}});
-$("runAi").addEventListener("click",async()=>{const type=$("aType").value,symbol=$("aSymbol").value,tf=$("aTf").value;const btn=$("runAi");btn.disabled=true;btn.textContent="MENGANALISA...";$("aiStatus").textContent="PROCESSING";$("aiOutput").innerHTML='<div class="loading">✦ Mengambil data pasar dan menganalisis...</div>';try{if(symbol==="XAUUSD"&&!latestMarketData)await loadMarketData();const price=$("aPrice").value,context=$("aContext").value;const r=await fetch("/api/trading-tools-analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,symbol,timeframe:tf,currentPrice:price,context,marketData:latestMarketData})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Analisis gagal");$("aiOutput").innerHTML=mdLite(data.analysis||"AI tidak memberikan jawaban.");$("aiStatus").textContent="ANALYSIS READY"}catch(e){$("aiOutput").textContent=e.message;$("aiStatus").textContent="ERROR"}finally{btn.disabled=false;btn.textContent="✦ ANALISA SEKARANG"}});
+$("runAi").addEventListener("click",async()=>{const type=$("aType").value,symbol=$("aSymbol").value,tf=$("aTf").value;const btn=$("runAi");btn.disabled=true;btn.textContent="MENGANALISA...";$("aiStatus").textContent="PROCESSING";$("aiOutput").innerHTML='<div class="loading">✦ Mengambil data pasar dan menganalisis...</div>';try{if(symbol==="XAUUSD")await loadMarketData();const price=$("aPrice").value,context=$("aContext").value;const r=await fetch("/api/trading-tools-analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,symbol,timeframe:tf,currentPrice:price,context,marketData:latestMarketData})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Analisis gagal");$("aiOutput").innerHTML=mdLite(data.analysis||"AI tidak memberikan jawaban.");$("aiStatus").textContent="ANALYSIS READY"}catch(e){$("aiOutput").textContent=e.message;$("aiStatus").textContent="ERROR"}finally{btn.disabled=false;btn.textContent="✦ ANALISA SEKARANG"}});
 $("clearAi").addEventListener("click",()=>{$("aPrice").value="";$("aContext").value="";latestMarketData=null;$("marketPrice").textContent="—";$("marketChange").textContent="—";$("marketTime").textContent="—";$("marketStatus").textContent="BELUM DIMUAT";$("marketSummary").textContent="Tekan AMBIL DATA PASAR untuk mengambil candle dan indikator otomatis.";$("aiOutput").innerHTML='<div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div>';$("aiStatus").textContent="WAITING FOR INPUT"});
 </script>
 </body></html>
