@@ -119,7 +119,8 @@ export default async function handler(req, res) {
     const prev = spot.bars.at(-2);
     const price = Number(spot.meta.regularMarketPrice || last?.close);
     if (!Number.isFinite(price)) throw new Error("Harga XAUUSD tidak valid dari provider.");
-    const changePercent = prev?.close ? ((price - prev.close) / prev.close) * 100 : null;
+    const dayReference = Number(spot.meta.chartPreviousClose || spot.meta.previousClose || prev?.close);
+    const changePercent = dayReference > 0 ? ((price - dayReference) / dayReference) * 100 : null;
     const lines = [
       "SUMBER TEKNIKAL: " + sourceLabel + " (" + sourceSymbol + "). Ini proxy harga spot/futures dari Yahoo, bukan feed broker Exness dan bukan tick real-time.",
       "WAKTU DATA CANDLE TERAKHIR: " + new Date(last.time).toISOString(),
