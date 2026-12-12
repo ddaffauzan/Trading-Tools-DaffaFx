@@ -36,10 +36,10 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
 <aside class="sidebar" id="sidebar">
  <div class="brand"><img class="brand-logo" src="https://fundamental-radar-by-daffafx.vercel.app/assets/daffafx-logo.png" alt="DaffaFX Logo"><div><div class="brand-kicker">Trading & Analytics</div><div class="brand-name">DaffaFX</div><div class="brand-tagline">TRADING TOOLS TERMINAL</div></div></div>
  <div><div class="nav-caption">Workspace</div><nav class="nav-list">
-  <button class="nav-item active" data-view="journal"><span class="nav-icon">▤</span>Trading Journal</button>
-  <button class="nav-item" data-view="levels"><span class="nav-icon">⌁</span>SL & TP Calculator</button>
-  <button class="nav-item" data-view="risk"><span class="nav-icon">◈</span>Trading Calculator</button>
-  <button class="nav-item" data-view="ai"><span class="nav-icon">✦</span>Super AI Analysis</button>
+  <button type="button" class="nav-item active" data-view="journal" onclick="setView('journal')"><span class="nav-icon">▤</span>Trading Journal</button>
+  <button type="button" class="nav-item" data-view="levels" onclick="setView('levels')"><span class="nav-icon">⌁</span>SL & TP Calculator</button>
+  <button type="button" class="nav-item" data-view="risk" onclick="setView('risk')"><span class="nav-icon">◈</span>Trading Calculator</button>
+  <button type="button" class="nav-item" data-view="ai" onclick="setView('ai')"><span class="nav-icon">✦</span>Super AI Analysis</button>
  </nav></div>
  <div class="sidebar-foot">DAFFAFX TRADING TOOLS<br>Discipline • Risk • Consistency<br><span style="color:#777">v1.0.0</span></div>
 </aside>
