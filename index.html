@@ -200,16 +200,19 @@ async function loadMarketData(){
   latestMarketData=d;
   $("marketPrice").textContent=Number(d.price).toFixed(2);
   $("marketChange").textContent=d.changePercent==null?"—":(d.changePercent>=0?"+":"")+Number(d.changePercent).toFixed(2)+"%";
-  $("marketTime").textContent=d.asOf?new Date(d.asOf).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Jakarta"})+" WIB":"—";
+  $("marketTime").textContent=d.asOf?new Date(d.asOf).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"—";
   $("aPrice").value=Number(d.price).toFixed(2);
   $("marketStatus").textContent=d.quality==="fresh"?"DATA TERSEDIA":"DATA TERBATAS";
   $("marketSummary").textContent=d.summary||"Candle dan indikator berhasil diproses.";
   return d;
  }catch(e){latestMarketData=null;$("marketStatus").textContent="GAGAL";$("marketSummary").textContent=e.message;throw e}
- finally{b.disabled=false;b.textContent="↻ AMBIL DATA PASAR"}
+ finally{marketFetchInProgress=false}
 }
-$("loadMarket").addEventListener("click",async()=>{try{await loadMarketData()}catch(e){}});
+// Automatic data loading and refresh: page entry, every 60 seconds, and tab focus.
+loadMarketData().catch(()=>{});
+setInterval(()=>{if(!document.hidden)loadMarketData().catch(()=>{})},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMarketData().catch(()=>{})});
 $("runAi").addEventListener("click",async()=>{const type=$("aType").value,symbol=$("aSymbol").value,tf=$("aTf").value;const btn=$("runAi");btn.disabled=true;btn.textContent="MENGANALISA...";$("aiStatus").textContent="PROCESSING";$("aiOutput").innerHTML='<div class="loading">✦ Mengambil data pasar dan menganalisis...</div>';try{if(symbol==="XAUUSD")await loadMarketData();const price=$("aPrice").value,context=$("aContext").value;const r=await fetch("/api/trading-tools-analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,symbol,timeframe:tf,currentPrice:price,context,marketData:latestMarketData})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Analisis gagal");$("aiOutput").innerHTML=mdLite(data.analysis||"AI tidak memberikan jawaban.");$("aiStatus").textContent="ANALYSIS READY"}catch(e){$("aiOutput").textContent=e.message;$("aiStatus").textContent="ERROR"}finally{btn.disabled=false;btn.textContent="✦ ANALISA SEKARANG"}});
-$("clearAi").addEventListener("click",()=>{$("aPrice").value="";$("aContext").value="";latestMarketData=null;$("marketPrice").textContent="—";$("marketChange").textContent="—";$("marketTime").textContent="—";$("marketStatus").textContent="BELUM DIMUAT";$("marketSummary").textContent="Tekan AMBIL DATA PASAR untuk mengambil candle dan indikator otomatis.";$("aiOutput").innerHTML='<div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div>';$("aiStatus").textContent="WAITING FOR INPUT"});
+$("clearAi").addEventListener("click",()=>{$("aPrice").value="";$("aContext").value="";latestMarketData=null;$("marketPrice").textContent="—";$("marketChange").textContent="—";$("marketTime").textContent="—";$("marketStatus").textContent="MEMUAT OTOMATIS";$("marketSummary").textContent="Data pasar dimuat otomatis saat halaman dibuka dan diperbarui berkala.";$("aiOutput").innerHTML='<div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div>';$("aiStatus").textContent="WAITING FOR INPUT"});
 </script>
 </body></html>
