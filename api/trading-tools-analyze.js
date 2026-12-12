@@ -16,11 +16,7 @@ export default async function handler(req, res) {
     ].join("\n\n");
     // Normalize GEMINI_MODEL if Vercel contains "models/<id>" or a full resource path.
     const configuredModel = (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim();
-    const model = configuredModel
-      .replace(/^.*\\/models\\//, "")
-      .replace(/^models\\//, "")
-      .replace(/:generateContent$/, "")
-      .trim();
+    const model = configuredModel.split("/models/").pop().replace(/^models\//, "").replace(/:generateContent$/, "").trim();
     if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) {
       return res.status(500).json({ error: "Format GEMINI_MODEL tidak valid. Isi dengan gemini-2.5-flash tanpa awalan models/." });
     }
