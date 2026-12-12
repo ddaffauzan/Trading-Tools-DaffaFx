@@ -99,25 +99,26 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
 </section>
 
 <section class="view" id="view-risk">
- <div class="page-head"><div><div class="eyebrow">03 / Position sizing</div><div class="h1">Trading Calculator & Risk Management</div><p class="sub">Hitung ukuran lot dalam USD dengan batas risiko tetap 1% dari balance.</p></div><span class="tag gold">RISK FIXED AT 1%</span></div>
+ <div class="page-head"><div><div class="eyebrow">03 / Position sizing</div><div class="h1">Trading Calculator & Risk Management</div><p class="sub">Hitung ukuran lot dalam USD atau USC dengan batas risiko tetap 1% dari balance.</p></div><span class="tag gold">RISK FIXED AT 1%</span></div>
  <div class="grid">
-  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Input Risk Management</div><span class="tag">ACCOUNT USD</span></div>
+  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Input Risk Management</div><span class="tag" id="riskAccountTag">ACCOUNT USD</span></div>
    <div class="field-grid">
     <div class="field full"><label>Instrumen</label><select id="rSymbol"><option value="XAUUSD">XAUUSD (Gold)</option><option value="BTCUSD">BTCUSD (Bitcoin)</option></select></div>
-    <div class="field full"><label>Modal / Balance Akun (USD)</label><input type="number" id="rBalance" min="0" step="any" placeholder="Contoh: 1000"></div>
+    <div class="field"><label>Mata Uang Akun</label><select id="rCurrency"><option value="USD">USD</option><option value="USC">USC</option></select></div>
+    <div class="field"><label>Modal / Balance (<span id="rCurrencyLabel">USD</span>)</label><input type="number" id="rBalance" min="0" step="any" placeholder="Contoh: 1000"></div>
     <div class="field"><label>Risiko Maksimal</label><input type="text" value="1% dari balance" readonly></div>
     <div class="field"><label>Minimum Lot</label><input type="text" value="0.01 lot" readonly></div>
     <div class="field"><label>Stop Loss (pips)</label><input type="number" id="rSl" min="0.1" step="any" value="30"></div>
     <div class="field"><label>Take Profit (pips)</label><input type="number" id="rTp" min="0.1" step="any" value="60"></div>
    </div>
    <div class="btn-row"><button class="btn primary" id="calcRisk">Hitung Ukuran Lot</button></div>
-   <div class="notice">Semua hasil menggunakan USD. XAUUSD memakai konvensi DaffaFX: 1 pip = perubahan harga 0,10; nilai per 0,01 lot = $0,10 per pip. Lot dibulatkan ke bawah sesuai kelipatan 0,01. Jika 0,01 lot saja melampaui risiko 1%, kalkulator menolak transaksi.</div>
+   <div class="notice">USD dan USC memakai perhitungan angka yang sama tanpa konversi kurs: balance 1.000 USD atau 1.000 USC dihitung dengan basis nominal masing-masing. XAUUSD: 1 pip = perubahan harga 0,10; pada 0,01 lot nilainya 0,10 unit akun per pip. Lot dibulatkan ke bawah pada step 0,01. Jika 0,01 lot saja melampaui risiko 1%, kalkulator menolak transaksi.</div>
   </div>
   <div class="panel span-7"><div class="panel-head"><div class="panel-title">Hasil Position Sizing</div><span class="tag gold">CALCULATED RISK</span></div>
-   <div id="riskResult"><div class="empty">Masukkan balance USD, jarak SL, dan target TP untuk menghitung lot dengan risiko maksimal 1%.</div></div>
+   <div id="riskResult"><div class="empty">Masukkan balance, pilih USD atau USC, lalu isi jarak SL dan TP untuk menghitung lot dengan risiko maksimal 1%.</div></div>
   </div>
   <div class="panel span-12"><div class="panel-head"><div class="panel-title">Referensi Nilai Pip XAUUSD</div><span class="panel-note">Berdasarkan 0,01 lot</span></div>
-   <div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Pergerakan</th><th>Nilai USD</th></tr></thead><tbody><tr><td>1 pip</td><td>$0.10</td></tr><tr><td>10 pip</td><td>$1.00</td></tr><tr><td>30 pip</td><td><b>$3.00</b></td></tr><tr><td>50 pip</td><td>$5.00</td></tr><tr><td>100 pip</td><td>$10.00</td></tr></tbody></table></div>
+   <div class="table-wrap"><table style="min-width:420px"><thead><tr><th>Pergerakan</th><th>USD</th><th>USC</th></tr></thead><tbody><tr><td>1 pip</td><td>$0.10</td><td>0.10 USC</td></tr><tr><td>10 pip</td><td>$1.00</td><td>1.00 USC</td></tr><tr><td>30 pip</td><td><b>$3.00</b></td><td><b>3.00 USC</b></td></tr><tr><td>50 pip</td><td>$5.00</td><td>5.00 USC</td></tr><tr><td>100 pip</td><td>$10.00</td><td>10.00 USC</td></tr></tbody></table></div>
   </div>
  </div>
 </section>
@@ -183,12 +184,13 @@ $("calcLevels").addEventListener("click",calcPriceLevels);$("lSymbol").addEventL
 
 function calcRisk(){
  const sym=$("rSymbol").value;
+ const currency=$("rCurrency").value;
+ const unit=currency==="USC"?" USC":" USD";
  const balance=Number($("rBalance").value);
- const riskPct=1;
  const sl=Number($("rSl").value);
  const tp=Number($("rTp").value);
  if(!(balance>0&&sl>0&&tp>0)){
-  alert("Masukkan balance USD, Stop Loss, dan Take Profit yang valid.");
+  alert("Masukkan balance, Stop Loss, dan Take Profit yang valid.");
   return;
  }
  const spec=pipSpec(sym);
@@ -196,11 +198,11 @@ function calcRisk(){
  const lotRaw=riskCash/(sl*spec.value);
  const minLot=0.01;
  const result=$("riskResult");
- const moneyUSD=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const moneyUnit=v=>Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+unit;
  if(!Number.isFinite(lotRaw)||lotRaw<minLot-1e-9){
   const minLoss=minLot*sl*spec.value;
   const minRiskPct=minLoss/balance*100;
-  result.innerHTML='<div class="result-box"><div class="result-label">POSITION SIZE · '+sym+'</div><div class="result-number" style="color:var(--red)">LOT TIDAK MEMENUHI SYARAT</div><div class="result-sub">Ukuran lot hasil perhitungan kurang dari minimum 0,01 lot.</div></div><div class="notice" style="border-color:#613333;background:#180b0b;color:#fca5a5"><b>Transaksi tidak dapat dikalkulasi dengan risiko 1%.</b><br>Dengan balance '+moneyUSD(balance)+', batas risiko 1% hanya '+moneyUSD(riskCash)+'. Namun kerugian pada 0,01 lot dengan SL '+fmt(sl,1)+' pip diperkirakan '+moneyUSD(minLoss)+' ('+fmt(minRiskPct,2)+'% dari balance). Nilainya melebihi batas risiko. Tambahkan modal atau jangan membuka posisi ini.</div>';
+  result.innerHTML='<div class="result-box"><div class="result-label">POSITION SIZE · '+sym+' · '+currency+'</div><div class="result-number" style="color:var(--red)">LOT TIDAK MEMENUHI SYARAT</div><div class="result-sub">Ukuran lot hasil perhitungan kurang dari minimum 0,01 lot.</div></div><div class="notice" style="border-color:#613333;background:#180b0b;color:#fca5a5"><b>Transaksi tidak dapat dikalkulasi dengan risiko 1%.</b><br>Dengan balance '+moneyUnit(balance)+', batas risiko 1% hanya '+moneyUnit(riskCash)+'. Namun kerugian pada 0,01 lot dengan SL '+fmt(sl,1)+' pip diperkirakan '+moneyUnit(minLoss)+' ('+fmt(minRiskPct,2)+'% dari balance). Nilainya melebihi batas risiko. Tambahkan modal atau jangan membuka posisi ini.</div>';
   return;
  }
  const lot=Math.floor((lotRaw+1e-10)*100)/100;
@@ -213,20 +215,26 @@ function calcRisk(){
  const used=loss/balance*100;
  result.innerHTML = `
   <div class="result-box">
-   <div class="result-label">RECOMMENDED POSITION SIZE · ${sym}</div>
+   <div class="result-label">RECOMMENDED POSITION SIZE · ${sym} · ${currency}</div>
    <div class="result-number">${fmt(lot,2)} LOT</div>
-   <div class="result-sub">Risiko tetap 1% dari balance USD. Lot dibulatkan ke bawah pada step 0,01 dan tidak dibulatkan naik.</div>
+   <div class="result-sub">Risiko maksimal 1% dari balance ${currency}. Lot dibulatkan ke bawah pada step 0,01 dan tidak dibulatkan naik.</div>
   </div>
   <div class="result-grid">
-   <div class="result-tile"><span>RISK LIMIT (1%)</span><b>${moneyUSD(riskCash)}</b></div>
-   <div class="result-tile"><span>ESTIMASI LOSS (SL)</span><b class="negative">${moneyUSD(loss)}</b></div>
-   <div class="result-tile"><span>ESTIMASI PROFIT (TP)</span><b class="positive">${moneyUSD(profit)}</b></div>
+   <div class="result-tile"><span>RISK LIMIT (1%)</span><b>${moneyUnit(riskCash)}</b></div>
+   <div class="result-tile"><span>ESTIMASI LOSS (SL)</span><b class="negative">${moneyUnit(loss)}</b></div>
+   <div class="result-tile"><span>ESTIMASI PROFIT (TP)</span><b class="positive">${moneyUnit(profit)}</b></div>
    <div class="result-tile"><span>RISK : REWARD</span><b>1 : ${fmt(tp/sl,2)}</b></div>
-   <div class="result-tile"><span>VALUE / PIP / LOT</span><b>${moneyUSD(spec.value)}</b></div>
+   <div class="result-tile"><span>VALUE / PIP / LOT</span><b>${moneyUnit(spec.value)}</b></div>
    <div class="result-tile"><span>RISIKO TERPAKAI</span><b>${fmt(used,2)}%</b></div>
   </div>
-  <div class="notice">Perhitungan dalam USD dengan asumsi spesifikasi kontrak pada model kalkulator. Spread, komisi, swap, slippage, dan perbedaan spesifikasi broker belum termasuk. Selalu verifikasi nilai kontrak pada broker.</div>`;
+  <div class="notice">Satuan hasil mengikuti pilihan akun (${currency}) tanpa konversi USD/USC. Untuk XAUUSD, kalkulator memakai konvensi DaffaFX 1 pip = perubahan harga 0,10. Spread, komisi, swap, slippage, dan perbedaan spesifikasi broker belum termasuk; verifikasi spesifikasi akun pada broker.</div>`;
 }
+$("rCurrency").addEventListener("change",()=>{
+ const currency=$("rCurrency").value;
+ $("rCurrencyLabel").textContent=currency;
+ $("riskAccountTag").textContent="ACCOUNT "+currency;
+ $("rBalance").placeholder=currency==="USC"?"Contoh: 1000 USC":"Contoh: 1000 USD";
+});
 $("calcRisk").addEventListener("click",calcRisk);
 
 function mdLite(source){
