@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
  <div class="stat-grid">
   <div class="stat"><div class="stat-label">TOTAL TRADES</div><div class="stat-value" id="statTrades">0</div><div class="stat-foot">Seluruh catatan tersimpan</div></div>
   <div class="stat"><div class="stat-label">WIN RATE</div><div class="stat-value" id="statWin">0%</div><div class="stat-foot">Trade profit dibanding total</div></div>
-  <div class="stat"><div class="stat-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>NET P/L <span id="netPlCurrencyLabel">(USD)</span></span><select id="netPlCurrency" aria-label="Pilih mata uang Net P/L" style="background:#17191d;color:#e8e8e8;border:1px solid #45484f;border-radius:6px;padding:5px 8px;font:inherit;font-size:11px"><option value="USD">USD ($)</option><option value="USC">USC</option><option value="IDR">IDR (Rp)</option></select></div><div class="stat-value" id="statNetPl">$0.00</div><div class="stat-foot" id="statNetPlFoot">Total hasil akun USD</div></div>
+  <div class="stat"><div class="stat-label">NET P/L</div><div class="stat-value" id="statNetPl" style="font-size:13px;line-height:1.9">USD $0.00<br>USC 0.00 USC<br>IDR Rp0</div><div class="stat-foot" id="statNetPlFoot">Total hasil dikelompokkan sesuai mata uang tiap trade</div></div>
   
  </div>
  <div class="grid">
@@ -61,13 +61,13 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
     <div class="field"><label>Instrumen / Symbol</label><select id="jSymbol"><option>XAUUSD</option><option>XAUUSDm</option><option>BTCUSD</option><option>BTCUSDm</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>NAS100</option><option>US30</option><option>USOIL</option><option>OTHER</option></select></div>
     <div class="field"><label>Posisi</label><select id="jSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
     <div class="field"><label>Lot</label><input type="number" id="jLot" min="0.001" step="0.001" placeholder="0.01" required></div>
+    <div class="field"><label>Mata Uang Akun / P&amp;L</label><select id="jCurrency"><option value="USD">USD ($)</option><option value="USC">USC</option><option value="IDR">IDR (Rp)</option></select></div>
     <div class="field"><label>Harga Entry</label><input type="number" id="jEntry" step="any" placeholder="Contoh: 4200.00" required></div>
     <div class="field"><label>Harga Exit Aktual</label><input type="number" id="jExit" step="any" placeholder="Harga saat posisi benar-benar ditutup" required></div>
     <div class="field"><label>Stop Loss</label><input type="number" id="jSl" step="any" placeholder="Harga SL"></div>
     <div class="field"><label>Take Profit</label><input type="number" id="jTp" step="any" placeholder="Harga TP"></div>
     <div class="field"><label>Hasil Trade</label><select id="jResult" required><option value="PROFIT">Profit</option><option value="LOSS">Loss</option></select></div>
     <div class="field"><label>Nominal Profit / Loss</label><input type="number" id="jPnlAmount" min="0" step="any" placeholder="Masukkan nominal hasil" required></div>
-    <div class="field"><label>Mata Uang</label><select id="jCurrency"><option value="USD">USD ($)</option><option value="USC">USC</option><option value="IDR">IDR (Rp)</option></select></div>
     <div class="field full"><label>Alasan Entry / Evaluasi Loss</label><textarea id="jReason" placeholder="Contoh: Entry berdasarkan retest order block H1, konfirmasi CHoCH M5. Evaluasi: SL tersentuh karena entry terlalu cepat..." ></textarea></div>
    </div><div class="btn-row"><button class="btn primary" type="submit">＋ Simpan Trade</button><button class="btn ghost" type="reset">Reset Form</button></div></form>
   </div>
@@ -161,17 +161,14 @@ function renderJournal(){
  const filter=$("journalFilter").value;const filtered=trades.filter(t=>filter==="ALL"||(filter==="WIN"?Number(t.pnl)>0:Number(t.pnl)<0));
  $("journalRows").innerHTML=filtered.length?filtered.slice().reverse().map(t=>'<tr><td>'+escapeHtml(t.date)+'</td><td><b>'+escapeHtml(t.symbol)+'</b></td><td><span class="tag '+(t.side==="BUY"?"green":"red")+'">'+t.side+'</span></td><td class="mono">'+escapeHtml(t.lot)+'</td><td class="mono">'+escapeHtml(t.entry)+'</td><td class="mono">'+escapeHtml(t.exit)+'</td><td class="mono">'+escapeHtml(t.sl||"-")+'</td><td class="mono">'+escapeHtml(t.tp||"-")+'</td><td class="mono '+(Number(t.pnl)>=0?"positive":"negative")+'">'+(Number(t.pnl)>0?"PROFIT ":Number(t.pnl)<0?"LOSS ":"BREAK EVEN ")+' · '+money(Math.abs(Number(t.pnl)),t.currency)+'</td><td><button class="btn danger" data-delete="'+t.id+'" style="padding:5px 7px">×</button></td></tr>').join(""):'<tr><td colspan="10" class="empty">Tidak ada catatan pada filter ini.</td></tr>';
  const wins=trades.filter(t=>Number(t.pnl)>0).length;
- const selectedCurrency=$("netPlCurrency").value;
- const netPl=trades.filter(t=>t.currency===selectedCurrency).reduce((sum,t)=>sum+Number(t.pnl||0),0);
- const currencyLabel=selectedCurrency==="USD"?"USD":selectedCurrency==="USC"?"USC":"IDR";
- $("netPlCurrencyLabel").textContent="("+currencyLabel+")";
+ const totals={USD:0,USC:0,IDR:0};
+ trades.forEach(t=>{const currency=["USD","USC","IDR"].includes(t.currency)?t.currency:"USD";totals[currency]+=Number(t.pnl||0)});
  $("statTrades").textContent=trades.length;$("statWin").textContent=(trades.length?(wins/trades.length*100):0).toFixed(1)+"%";
- $("statNetPl").textContent=money(netPl,selectedCurrency);
- $("statNetPlFoot").textContent="Total hasil akun "+currencyLabel;
+ $("statNetPl").innerHTML="<span>USD "+money(totals.USD,"USD")+"</span><br><span>USC "+money(totals.USC,"USC")+"</span><br><span>IDR "+money(totals.IDR,"IDR")+"</span>";
+ $("statNetPlFoot").textContent="Total hasil dikelompokkan sesuai mata uang tiap trade";
  $("journalRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{trades=trades.filter(t=>t.id!==b.dataset.delete);saveTrades();renderJournal()}));
 }
 $("journalForm").addEventListener("submit",e=>{e.preventDefault();const t={id:String(Date.now()),date:$("jDate").value,symbol:$("jSymbol").value,side:$("jSide").value,lot:$("jLot").value,entry:$("jEntry").value,exit:$("jExit").value,sl:$("jSl").value,tp:$("jTp").value,pnl:(($("jResult").value==="LOSS"?-1:1)*Math.abs(Number($("jPnlAmount").value))),result:$("jResult").value,currency:$("jCurrency").value,reason:$("jReason").value};trades.push(t);saveTrades();renderJournal();$("journalForm").reset();$("jDate").value=new Date().toLocaleDateString("en-CA");});
-$("netPlCurrency").addEventListener("change",renderJournal);
 $("journalFilter").addEventListener("change",renderJournal);
 $("clearJournal").addEventListener("click",()=>{if(confirm("Hapus semua catatan jurnal dari browser ini? Tindakan ini tidak dapat dibatalkan.")){trades=[];saveTrades();renderJournal()}});
 async function imageData(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);resolve(c.toDataURL("image/png"))};im.onerror=reject;im.src=url})}
