@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     };
     const last = spot.bars.at(-1);
     const prev = spot.bars.at(-2);
-    const price = Number(spot.meta.regularMarketPrice || last?.close);
+    const price = Number(last?.close);
     if (!Number.isFinite(price)) throw new Error("Harga XAUUSD tidak valid dari provider.");
     const dayReference = Number(spot.meta.chartPreviousClose || spot.meta.previousClose || prev?.close);
     const changePercent = dayReference > 0 ? ((price - dayReference) / dayReference) * 100 : null;
