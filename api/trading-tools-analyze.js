@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       "Jangan mengarang BOS/CHoCH, OB, FVG, liquidity sweep, DOM, order flow, volume profile, atau berita. OHLC dan EMA/RSI bukan data order flow."
     ].concat(commonRules).join("\n\n") : [
       "PERAN: Analis makro/fundamental senior yang kritis dan objektif.",
-      "Analisis fundamental "+symbol+"; horizon "+(timeframe||"H1")+". Harga referensi: "+(currentPrice||"tidak diberikan")+". Konteks pengguna: "+(context||"Tidak ada.")+".",
+       "Analisis fundamental "+symbol+" secara menyeluruh; bukan dibatasi satu timeframe. Harga referensi: "+(currentPrice||"tidak diberikan")+". Konteks pengguna: "+(context||"Tidak ada.")+".",
       "DATA FUNDAMENTAL: "+JSON.stringify(dataForAI?.fundamental||{available:false,error:"Tidak ada data fundamental terhubung."}),
       "DATA PASAR: "+JSON.stringify(dataForAI?{symbol:dataForAI.symbol,price:dataForAI.price,source:dataForAI.source,asOf:dataForAI.asOf,quality:dataForAI.quality}:null),
       "Gunakan format persis berikut:",
