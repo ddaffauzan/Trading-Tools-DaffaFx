@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check api/trading-tools-analyze.js"
+    "check": "node --check api/market-data.js && node --check api/trading-tools-analyze.js"
   }
 }
