@@ -98,9 +98,30 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
   if (req.method !== "GET") return res.status(405).json({ ok:false, error:"Gunakan GET." });
   try {
-    let sourceSymbol = "XAUUSD=X", sourceLabel = "Yahoo Finance XAUUSD spot proxy", spot;
-    try { spot = await yahooChart(sourceSymbol, "1d", "5m"); }
-    catch (e) { sourceSymbol = "GC=F"; sourceLabel = "Yahoo Finance COMEX Gold Futures proxy (fallback)"; spot = await yahooChart(sourceSymbol, "1d", "5m"); }
+    const requestedSymbol = String(req.query?.symbol || "XAUUSD").toUpperCase();
+    const instruments = {
+      XAUUSD: { yahoo:["XAUUSD=X","GC=F"], label:"Gold spot / COMEX futures proxy" },
+      BTCUSD: { yahoo:["BTC-USD"], label:"Bitcoin / USD spot proxy" },
+      EURUSD: { yahoo:["EURUSD=X"], label:"EUR/USD forex proxy" },
+      GBPUSD: { yahoo:["GBPUSD=X"], label:"GBP/USD forex proxy" },
+      USDJPY: { yahoo:["JPY=X"], label:"USD/JPY forex proxy" },
+      DXY: { yahoo:["DX-Y.NYB"], label:"US Dollar Index proxy" },
+      US10Y: { yahoo:["^TNX"], label:"US 10-Year Treasury yield proxy" },
+      NAS100: { yahoo:["^NDX"], label:"Nasdaq 100 index proxy" },
+      US30: { yahoo:["^DJI"], label:"Dow Jones index proxy" }
+    };
+    const instrument = instruments[requestedSymbol];
+    if (!instrument) return res.status(400).json({ok:false,error:"Instrumen tidak didukung: "+requestedSymbol});
+    let sourceSymbol, sourceLabel, spot, lastFetchError;
+    for (const candidate of instrument.yahoo) {
+      try {
+        spot = await yahooChart(candidate, "1d", "5m");
+        sourceSymbol = candidate;
+        sourceLabel = "Yahoo Finance "+instrument.label;
+        break;
+      } catch (e) { lastFetchError = e; }
+    }
+    if (!spot) throw lastFetchError || new Error("Data instrumen tidak tersedia.");
     const [m15, h1, d1, fundamental] = await Promise.all([
       yahooChart(sourceSymbol, "5d", "15m"),
       yahooChart(sourceSymbol, "1mo", "60m"),
@@ -122,15 +143,16 @@ export default async function handler(req, res) {
     const dayReference = Number(spot.meta.chartPreviousClose || spot.meta.previousClose || prev?.close);
     const changePercent = dayReference > 0 ? ((price - dayReference) / dayReference) * 100 : null;
     const lines = [
-      "SUMBER TEKNIKAL: " + sourceLabel + " (" + sourceSymbol + "). Ini proxy harga spot/futures dari Yahoo, bukan feed broker Exness dan bukan tick real-time.",
+      "INSTRUMEN YANG DIMINTA: " + requestedSymbol,
+      "SUMBER TEKNIKAL: " + sourceLabel + " (" + sourceSymbol + "). Ini proxy Yahoo Finance, bukan feed broker dan bukan tick real-time.",
       "WAKTU DATA CANDLE TERAKHIR: " + new Date(last.time).toISOString(),
-      "HARGA TERBARU PROVIDER: " + price,
+      "HARGA TERBARU PROVIDER " + requestedSymbol + ": " + price,
       ...Object.entries(datasets).map(([tf,v]) => tf + ": trend=" + v.trend + ", close=" + v.last + ", EMA20=" + v.ema20 + ", EMA50=" + v.ema50 + ", RSI14=" + v.rsi14 + ", ATR14=" + v.atr14 + ", support=" + JSON.stringify(v.support) + ", resistance=" + JSON.stringify(v.resistance) + ", range60 high/low=" + v.recentHigh + "/" + v.recentLow),
       "FUNDAMENTAL RADAR: " + (fundamental.available ? "tersedia; timestamp " + new Date(fundamental.timestamp).toISOString() + "; quotes=" + JSON.stringify(fundamental.quotes) + "; kalender=" + JSON.stringify(fundamental.calendar) + "; berita=" + JSON.stringify(fundamental.news) : "tidak tersedia: " + fundamental.error)
     ];
     const ageSeconds = Math.max(0, Math.round((Date.now() - last.time) / 1000));
     return res.status(200).json({
-      ok:true, symbol:"XAUUSD", price, changePercent, asOf:last.time,
+      ok:true, symbol:requestedSymbol, price, changePercent, asOf:last.time,
       fetchedAt:Date.now(), ageSeconds, quality:ageSeconds < 900 ? "fresh" : "delayed",
       source:sourceLabel, sourceSymbol, timeframes:datasets,
       fundamental, aiContext:lines.join("\n"), summary:"Provider: "+sourceLabel+" · umur candle terakhir "+Math.round(ageSeconds/60)+" menit · timeframe M5/M15/H1/H4/D1 diproses.",
