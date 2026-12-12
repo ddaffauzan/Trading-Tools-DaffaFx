@@ -161,14 +161,15 @@ function renderJournal(){
  const filter=$("journalFilter").value;const filtered=trades.filter(t=>filter==="ALL"||(filter==="WIN"?Number(t.pnl)>0:Number(t.pnl)<0));
  $("journalRows").innerHTML=filtered.length?filtered.slice().reverse().map(t=>'<tr><td>'+escapeHtml(t.date)+'</td><td><b>'+escapeHtml(t.symbol)+'</b></td><td><span class="tag '+(t.side==="BUY"?"green":"red")+'">'+t.side+'</span></td><td class="mono">'+escapeHtml(t.lot)+'</td><td class="mono">'+escapeHtml(t.entry)+'</td><td class="mono">'+escapeHtml(t.exit)+'</td><td class="mono">'+escapeHtml(t.sl||"-")+'</td><td class="mono">'+escapeHtml(t.tp||"-")+'</td><td class="mono '+(Number(t.pnl)>=0?"positive":"negative")+'">'+(Number(t.pnl)>0?"PROFIT ":Number(t.pnl)<0?"LOSS ":"BREAK EVEN ")+' · '+money(Math.abs(Number(t.pnl)),t.currency)+'</td><td><button class="btn danger" data-delete="'+t.id+'" style="padding:5px 7px">×</button></td></tr>').join(""):'<tr><td colspan="10" class="empty">Tidak ada catatan pada filter ini.</td></tr>';
  const wins=trades.filter(t=>Number(t.pnl)>0).length;
- const totals={USD:0,USC:0,IDR:0};
- trades.forEach(t=>{const currency=["USD","USC","IDR"].includes(t.currency)?t.currency:"USD";totals[currency]+=Number(t.pnl||0)});
+ const selectedCurrency=$("jCurrency").value;
+ const netPl=trades.filter(t=>(t.currency||"USD")===selectedCurrency).reduce((sum,t)=>sum+Number(t.pnl||0),0);
  $("statTrades").textContent=trades.length;$("statWin").textContent=(trades.length?(wins/trades.length*100):0).toFixed(1)+"%";
- $("statNetPl").innerHTML="<span>USD "+money(totals.USD,"USD")+"</span><br><span>USC "+money(totals.USC,"USC")+"</span><br><span>IDR "+money(totals.IDR,"IDR")+"</span>";
- $("statNetPlFoot").textContent="Total hasil dikelompokkan sesuai mata uang tiap trade";
+ $("statNetPl").textContent=money(netPl,selectedCurrency);
+ $("statNetPlFoot").textContent="Total hasil trade dalam "+selectedCurrency;
  $("journalRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{trades=trades.filter(t=>t.id!==b.dataset.delete);saveTrades();renderJournal()}));
 }
 $("journalForm").addEventListener("submit",e=>{e.preventDefault();const t={id:String(Date.now()),date:$("jDate").value,symbol:$("jSymbol").value,side:$("jSide").value,lot:$("jLot").value,entry:$("jEntry").value,exit:$("jExit").value,sl:$("jSl").value,tp:$("jTp").value,pnl:(($("jResult").value==="LOSS"?-1:1)*Math.abs(Number($("jPnlAmount").value))),result:$("jResult").value,currency:$("jCurrency").value,reason:$("jReason").value};trades.push(t);saveTrades();renderJournal();$("journalForm").reset();$("jDate").value=new Date().toLocaleDateString("en-CA");});
+$("jCurrency").addEventListener("change",renderJournal);
 $("journalFilter").addEventListener("change",renderJournal);
 $("clearJournal").addEventListener("click",()=>{if(confirm("Hapus semua catatan jurnal dari browser ini? Tindakan ini tidak dapat dibatalkan.")){trades=[];saveTrades();renderJournal()}});
 async function imageData(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);resolve(c.toDataURL("image/png"))};im.onerror=reject;im.src=url})}
