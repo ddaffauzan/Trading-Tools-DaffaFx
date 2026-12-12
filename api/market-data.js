@@ -126,7 +126,9 @@ export default async function handler(req, res) {
       yahooChart(sourceSymbol, "5d", "15m"),
       yahooChart(sourceSymbol, "1mo", "60m"),
       yahooChart(sourceSymbol, "6mo", "1d"),
-      safeFundamental()
+      requestedSymbol === "XAUUSD"
+        ? safeFundamental()
+        : Promise.resolve({available:false,error:"Data Fundamental Radar yang terhubung saat ini khusus XAUUSD; tidak digunakan untuk "+requestedSymbol+".",quotes:{},calendar:[],news:[]})
     ]);
     const h4bars = aggregate4h(h1.bars);
     const datasets = {
