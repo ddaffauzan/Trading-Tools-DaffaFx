@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DaffaFX Trading Tools</title>
+<meta name="description" content="DaffaFX Trading Tools — Trading Journal, Risk Management, SL TP Calculator and Super AI Analysis.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="https://fundamental-radar-by-daffafx.vercel.app/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#000;--elev:#070707;--panel:#0d0d0d;--panel2:#151515;--text:#f2f2f2;--muted:#8e8e93;--border:#242424;--gold:#d6b56d;--green:#4ade80;--red:#f87171;--yellow:#facc15}
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:var(--bg);color:var(--text);font:13px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100%;overflow-x:hidden}
+button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100vh}.sidebar{width:244px;background:var(--elev);border-right:1px solid var(--border);padding:16px 12px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;z-index:30}
+.brand{padding:4px 8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px}.brand-logo{width:58px;height:58px;object-fit:contain;border-radius:10px;background:#141414;border:1px solid var(--border);padding:3px}.brand-kicker{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.brand-name{font-size:17px;font-weight:800;letter-spacing:.04em}.brand-tagline{color:var(--muted);font-size:9px;letter-spacing:.12em}
+.nav-caption{font-size:9px;letter-spacing:.14em;color:#666;padding:4px 10px;text-transform:uppercase}.nav-list{display:flex;flex-direction:column;gap:3px}.nav-item{width:100%;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:7px;padding:9px 10px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12.5px;transition:.15s}.nav-item:hover{background:var(--panel);color:var(--text)}.nav-item.active{background:var(--panel2);color:var(--text);border-color:#363636;font-weight:600}.nav-icon{width:20px;text-align:center;color:var(--gold);font-size:14px}.sidebar-foot{margin-top:auto;border-top:1px solid var(--border);padding:12px 8px;color:#686868;font-size:10px}
+.main-wrap{flex:1;display:flex;flex-direction:column;min-width:0}.topbar{background:var(--elev);border-bottom:1px solid var(--border);padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:20;min-height:58px}.top-left{display:flex;align-items:center;gap:10px}.page-kicker{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}.page-title{font-size:15px;font-weight:700}.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clock-pill,.status-pill{background:var(--panel);border:1px solid var(--border);padding:5px 9px;border-radius:6px;font:11px "JetBrains Mono",monospace;color:#ccc}.status-pill{color:var(--green)}.mobile-menu{display:none;background:transparent;color:white;border:0;font-size:20px}
+.content{padding:20px;max-width:1500px;width:100%;margin:0 auto}.view{display:none}.view.active{display:block}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;font-weight:700}.h1{font-size:23px;font-weight:750;letter-spacing:-.03em;margin-top:4px}.sub{color:var(--muted);font-size:12px;margin-top:5px;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.panel{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:16px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}.panel-title{font-size:13px;font-weight:700}.panel-note{color:var(--muted);font-size:10px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:13px}.stat{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:13px}.stat-label{color:var(--muted);font-size:10px}.stat-value{font:700 20px "JetBrains Mono",monospace;margin-top:7px;letter-spacing:-.04em}.stat-foot{font-size:10px;color:#777;margin-top:3px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:10px;color:#aaa;font-weight:600}.field input,.field select,.field textarea{width:100%;background:#050505;color:#f3f3f3;border:1px solid #303030;border-radius:6px;padding:10px 11px;outline:none;min-width:0}.field input:focus,.field select:focus,.field textarea:focus{border-color:#9b8352;box-shadow:0 0 0 2px #d6b56d18}.field textarea{min-height:82px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:#555}
+.btn{border:1px solid #343434;background:#171717;color:#eee;border-radius:6px;padding:9px 13px;cursor:pointer;font-size:11px;font-weight:650;transition:.15s}.btn:hover{background:#242424;border-color:#555}.btn.primary{background:#d6b56d;color:#111;border-color:#d6b56d}.btn.primary:hover{background:#e6c77e}.btn.ghost{background:transparent}.btn.danger{color:#fca5a5;border-color:#613333}.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.tag{display:inline-flex;align-items:center;border:1px solid #333;background:#111;padding:4px 7px;border-radius:5px;color:#aaa;font-size:9px}.tag.gold{color:var(--gold);border-color:#5d4e31}.tag.green{color:var(--green);border-color:#235236}.tag.red{color:var(--red);border-color:#5a2d2d}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:7px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid #202020;font-size:10.5px;white-space:nowrap}th{background:#111;color:#888;font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:650}tr:last-child td{border-bottom:0}td{color:#ddd}.mono{font-family:"JetBrains Mono",monospace}.positive{color:var(--green)!important}.negative{color:var(--red)!important}.muted{color:var(--muted)}.divider{height:1px;background:var(--border);margin:14px 0}
+.result-box{background:#080808;border:1px solid #34302a;border-radius:8px;padding:14px}.result-label{font-size:10px;color:#999}.result-number{font:700 23px "JetBrains Mono",monospace;color:var(--gold);margin-top:5px}.result-sub{font-size:10px;color:#888;margin-top:4px}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}.result-tile{background:#101010;border:1px solid #282828;border-radius:7px;padding:11px}.result-tile span{display:block;color:#888;font-size:9px}.result-tile b{display:block;font:650 14px "JetBrains Mono",monospace;margin-top:6px}
+.level-row{display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #222}.level-row:last-child{border-bottom:0}.level-name{font-weight:700;font-size:11px}.level-price{font:600 13px "JetBrains Mono",monospace}.level-distance{font-size:10px;color:#888}
+.ai-output{min-height:120px;color:#ccc;font-size:12px;line-height:1.7}.ai-output h3{font-size:13px;color:var(--gold);margin:12px 0 5px}.ai-output ul{padding-left:18px}.ai-output p{margin:7px 0}.ai-output strong{color:#eee}.ai-output pre{white-space:pre-wrap}.loading{color:var(--gold);animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.45}}
+.notice{border:1px solid #4b412b;background:#15120c;color:#cbb98f;padding:10px 12px;border-radius:7px;font-size:10px;line-height:1.6;margin-top:12px}.empty{padding:28px;text-align:center;color:#666;font-size:11px}
+.footer{padding:20px;color:#555;text-align:center;font-size:9px}
+@media(max-width:900px){.sidebar{width:220px}.content{padding:15px}.span-8,.span-7,.span-5{grid-column:span 12}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.sidebar{position:fixed;left:-260px;top:0;bottom:0;height:100vh;transition:left .2s;box-shadow:15px 0 40px #0009}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{padding:9px 12px}.content{padding:13px}.h1{font-size:20px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-grid,.field-grid.cols-3{grid-template-columns:1fr}.span-6,.span-4{grid-column:span 12}.result-grid{grid-template-columns:1fr 1fr}.page-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><img class="brand-logo" src="https://fundamental-radar-by-daffafx.vercel.app/assets/daffafx-logo.png" alt="DaffaFX Logo"><div><div class="brand-kicker">Trading & Analytics</div><div class="brand-name">DaffaFX</div><div class="brand-tagline">TRADING TOOLS TERMINAL</div></div></div>
+ <div><div class="nav-caption">Workspace</div><nav class="nav-list">
+  <button class="nav-item active" data-view="journal"><span class="nav-icon">▤</span>Trading Journal</button>
+  <button class="nav-item" data-view="levels"><span class="nav-icon">⌁</span>SL & TP Calculator</button>
+  <button class="nav-item" data-view="risk"><span class="nav-icon">◈</span>Trading Calculator</button>
+  <button class="nav-item" data-view="ai"><span class="nav-icon">✦</span>Super AI Analysis</button>
+ </nav></div>
+ <div class="sidebar-foot">DAFFAFX TRADING TOOLS<br>Discipline • Risk • Consistency<br><span style="color:#777">v1.0.0</span></div>
+</aside>
+<main class="main-wrap">
+<header class="topbar"><div class="top-left"><button class="mobile-menu" id="mobileMenu">☰</button><div><div class="page-kicker">DAFFAFX / WORKSPACE</div><div class="page-title" id="topTitle">Trading Journal</div></div></div><div class="top-right"><span class="clock-pill" id="localClock">--:--:-- WIB</span><span class="status-pill">● LOCAL TOOLS READY</span></div></header>
+<div class="content">
+<section class="view active" id="view-journal">
+ <div class="page-head"><div><div class="eyebrow">01 / Performance tracking</div><div class="h1">Trading Journal</div><p class="sub">Catat setiap posisi, dokumentasikan alasan entry dan evaluasi hasil trading harian.</p></div><button class="btn primary" id="exportPdf">⇩ Export Journal PDF</button></div>
+ <div class="stat-grid">
+  <div class="stat"><div class="stat-label">TOTAL TRADES</div><div class="stat-value" id="statTrades">0</div><div class="stat-foot">Seluruh catatan tersimpan</div></div>
+  <div class="stat"><div class="stat-label">WIN RATE</div><div class="stat-value" id="statWin">0%</div><div class="stat-foot">Trade profit dibanding total</div></div>
+  <div class="stat"><div class="stat-label">NET P/L USD</div><div class="stat-value" id="statUsd">$0.00</div><div class="stat-foot">Hanya hasil berdenominasi USD</div></div>
+  <div class="stat"><div class="stat-label">NET P/L IDR</div><div class="stat-value" id="statIdr">Rp0</div><div class="stat-foot">Hanya hasil berdenominasi IDR</div></div>
+ </div>
+ <div class="grid">
+  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Tambah Trade Baru</div><span class="tag gold">JOURNAL ENTRY</span></div>
+   <form id="journalForm"><div class="field-grid">
+    <div class="field"><label>Tanggal Trade</label><input type="date" id="jDate" required></div>
+    <div class="field"><label>Instrumen / Symbol</label><select id="jSymbol"><option>XAUUSD</option><option>XAUUSDm</option><option>BTCUSD</option><option>BTCUSDm</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>NAS100</option><option>US30</option><option>USOIL</option><option>OTHER</option></select></div>
+    <div class="field"><label>Posisi</label><select id="jSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+    <div class="field"><label>Lot</label><input type="number" id="jLot" min="0.001" step="0.001" placeholder="0.01" required></div>
+    <div class="field"><label>Harga Entry</label><input type="number" id="jEntry" step="any" placeholder="Contoh: 4200.00" required></div>
+    <div class="field"><label>Harga Exit</label><input type="number" id="jExit" step="any" placeholder="Harga close" required></div>
+    <div class="field"><label>Stop Loss</label><input type="number" id="jSl" step="any" placeholder="Harga SL"></div>
+    <div class="field"><label>Take Profit</label><input type="number" id="jTp" step="any" placeholder="Harga TP"></div>
+    <div class="field"><label>Profit / Loss</label><input type="number" id="jPnl" step="any" placeholder="Masukkan hasil trade" required></div>
+    <div class="field"><label>Mata Uang</label><select id="jCurrency"><option value="USD">USD ($)</option><option value="IDR">IDR (Rp)</option></select></div>
+    <div class="field full"><label>Alasan Entry / Evaluasi Loss</label><textarea id="jReason" placeholder="Contoh: Entry berdasarkan retest order block H1, konfirmasi CHoCH M5. Evaluasi: SL tersentuh karena entry terlalu cepat..." ></textarea></div>
+   </div><div class="btn-row"><button class="btn primary" type="submit">＋ Simpan Trade</button><button class="btn ghost" type="reset">Reset Form</button></div></form>
+  </div>
+  <div class="panel span-7"><div class="panel-head"><div class="panel-title">Riwayat Trading</div><div style="display:flex;gap:7px;align-items:center"><select id="journalFilter" class="btn" style="padding:6px 8px"><option value="ALL">Semua hasil</option><option value="WIN">Profit</option><option value="LOSS">Loss</option></select><button class="btn" id="clearJournal">Hapus Semua</button></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Symbol</th><th>Side</th><th>Lot</th><th>Entry → Exit</th><th>Hasil</th><th></th></tr></thead><tbody id="journalRows"><tr><td colspan="7" class="empty">Belum ada trade. Tambahkan catatan pertamamu.</td></tr></tbody></table></div>
+   <div class="notice">Data jurnal disimpan di browser/perangkat ini menggunakan penyimpanan lokal. Gunakan Export PDF secara berkala sebagai backup. Data tidak otomatis tersinkron ke perangkat lain.</div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="view-levels">
+ <div class="page-head"><div><div class="eyebrow">02 / Price planning</div><div class="h1">SL & TP Calculator</div><p class="sub">Tentukan harga Stop Loss dan tiga target Take Profit berdasarkan jarak pip serta Risk-to-Reward.</p></div><span class="tag gold">RR 1:1 · 1:2 · 1:3</span></div>
+ <div class="grid">
+  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Parameter Posisi</div></div>
+   <div class="field-grid">
+    <div class="field"><label>Instrumen</label><select id="lSymbol"><option value="XAUUSD">XAUUSD</option><option value="BTCUSD">BTCUSD</option></select></div>
+    <div class="field"><label>Arah Posisi</label><select id="lSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+    <div class="field full"><label>Harga Entry</label><input type="number" id="lEntry" step="any" placeholder="Masukkan harga entry"></div>
+    <div class="field"><label>Jarak Stop Loss</label><select id="lPips"><option value="30">30 pips</option><option value="50">50 pips</option><option value="100">100 pips</option><option value="custom">Custom</option></select></div>
+    <div class="field"><label>Custom Pips</label><input type="number" id="lCustom" value="30" min="0.1" step="any"></div>
+   </div>
+   <div class="notice" id="pipNotice">XAUUSD: kalkulator memakai konvensi DaffaFX 1 pip = perubahan harga 0,10. Pastikan sesuai definisi pip broker/simbolmu.</div>
+   <div class="btn-row"><button class="btn primary" id="calcLevels">Hitung SL & TP</button></div>
+  </div>
+  <div class="panel span-7"><div class="panel-head"><div class="panel-title">Hasil Perhitungan Level</div><span class="tag">PRICE LEVELS</span></div>
+   <div id="levelResult"><div class="empty">Masukkan harga entry, lalu tekan Hitung SL & TP.</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="view-risk">
+ <div class="page-head"><div><div class="eyebrow">03 / Position sizing</div><div class="h1">Trading Calculator & Risk Management</div><p class="sub">Hitung ukuran lot dari balance, risiko per trade, jarak SL, dan target TP.</p></div><span class="tag gold">CAPITAL PROTECTION</span></div>
+ <div class="grid">
+  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Input Risk Management</div></div>
+   <div class="field-grid">
+    <div class="field"><label>Instrumen</label><select id="rSymbol"><option value="XAUUSD">XAUUSD (Gold)</option><option value="BTCUSD">BTCUSD (Bitcoin)</option></select></div>
+    <div class="field"><label>Mata Uang Balance</label><select id="rCurrency"><option value="USD">USD ($)</option><option value="IDR">IDR (Rp)</option></select></div>
+    <div class="field full"><label>Modal / Balance Akun</label><input type="number" id="rBalance" min="0" step="any" placeholder="Contoh: 1000"></div>
+    <div class="field"><label>Risiko per Trade (%)</label><input type="number" id="rRisk" min="0.01" max="100" step="0.01" value="1"></div>
+    <div class="field"><label>Stop Loss (pips)</label><input type="number" id="rSl" min="0.1" step="any" value="30"></div>
+    <div class="field"><label>Take Profit (pips)</label><input type="number" id="rTp" min="0.1" step="any" value="60"></div>
+    <div class="field"><label>Kurs USD/IDR</label><input type="number" id="rFx" min="1" step="any" placeholder="Memuat kurs..."></div>
+   </div>
+   <div class="btn-row"><button class="btn primary" id="calcRisk">Hitung Ukuran Lot</button><button class="btn" id="refreshFx">↻ Update Kurs</button></div>
+   <div class="notice">Model kontrak default mengikuti spesifikasi Exness: XAUUSD 100 troy oz/lot; BTCUSD 1 BTC/lot. XAUUSD memakai pip kustom DaffaFX 0,10 (nilai $10/lot/pip), sedangkan BTCUSD memakai pip resmi 0,10 (nilai $0,10/lot/pip). Broker/suffix dan tipe akun dapat berbeda.</div>
+  </div>
+  <div class="panel span-7"><div class="panel-head"><div class="panel-title">Hasil Position Sizing</div><span class="tag gold">CALCULATED RISK</span></div>
+   <div id="riskResult"><div class="empty">Isi balance, risiko, SL, dan TP untuk menghitung lot yang sesuai.</div></div>
+  </div>
+  <div class="panel span-12"><div class="panel-head"><div class="panel-title">Referensi Kontrak & Nilai Pip</div><span class="panel-note">Exness default · dapat disesuaikan dari spesifikasi broker</span></div>
+   <div class="table-wrap"><table style="min-width:400px"><thead><tr><th>Instrumen</th><th>Ukuran kontrak</th><th>Ukuran pip</th><th>Nilai 1 pip / 1 lot</th></tr></thead><tbody><tr><td>XAUUSD</td><td>100 troy oz</td><td>$0.10 (DaffaFX custom)</td><td class="mono">$10.00</td></tr><tr><td>BTCUSD</td><td>1 BTC</td><td>$0.10 (Exness)</td><td class="mono">$0.10</td></tr></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="view-ai">
+ <div class="page-head"><div><div class="eyebrow">04 / Intelligence desk</div><div class="h1">Super AI Analysis</div><p class="sub">Minta AI menilai setup teknikal atau konteks fundamental, dengan skenario, invalidasi, dan risiko.</p></div><span class="tag gold">GEMINI AI</span></div>
+ <div class="grid">
+  <div class="panel span-5"><div class="panel-head"><div class="panel-title">Konfigurasi Analisis</div><span class="tag">AI REQUEST</span></div>
+   <div class="field-grid">
+    <div class="field"><label>Jenis Analisis</label><select id="aType"><option value="technical">Analisis Teknikal</option><option value="fundamental">Analisis Fundamental</option></select></div>
+    <div class="field"><label>Instrumen</label><select id="aSymbol"><option>XAUUSD</option><option>BTCUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>DXY</option><option>US10Y</option><option>NAS100</option><option>US30</option></select></div>
+    <div class="field"><label>Timeframe</label><select id="aTf"><option>M5</option><option>M15</option><option>M30</option><option selected>H1</option><option>H4</option><option>D1</option><option>W1</option></select></div>
+    <div class="field"><label>Harga Saat Ini (opsional)</label><input type="number" id="aPrice" step="any" placeholder="Masukkan harga terbaru"></div>
+    <div class="field full"><label>Konteks / Data Tambahan (opsional)</label><textarea id="aContext" placeholder="Tempel struktur market, trend HTF, area OB/FVG/SNR, RSI, berita ekonomi, Actual/Forecast/Previous, yield, DXY, dan data lain yang kamu punya."></textarea></div>
+   </div>
+   <div class="btn-row"><button class="btn primary" id="runAi">✦ ANALISA SEKARANG</button><button class="btn" id="clearAi">Bersihkan</button></div>
+   <div class="notice">AI tidak terhubung langsung ke feed harga atau kalender real-time pada versi ini. Hasil akan lebih akurat jika kamu mengisi harga terbaru dan menempelkan data/chart context. AI wajib menyebutkan data yang belum tersedia, bukan mengarang.</div>
+  </div>
+  <div class="panel span-7"><div class="panel-head"><div class="panel-title">AI Market Assessment</div><span id="aiStatus" class="tag">WAITING FOR INPUT</span></div><div id="aiOutput" class="ai-output"><div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div></div></div>
+ </div>
+</section>
+</div>
+<div class="footer">DAFFAFX TRADING TOOLS · Built for disciplined trading · Not financial advice</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE_KEY="daffafx_trading_journal_v1";
+let trades=loadTrades();
+function loadTrades(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch(e){return []}}
+function saveTrades(){localStorage.setItem(STORE_KEY,JSON.stringify(trades))}
+function money(v,c){return c==="IDR"?"Rp"+Number(v||0).toLocaleString("id-ID",{maximumFractionDigits:0}):"$"+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt(v,d=2){return Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function setView(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("view-"+name).classList.add("active");document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===name));const labels={journal:"Trading Journal",levels:"SL & TP Calculator",risk:"Trading Calculator",ai:"Super AI Analysis"};$("topTitle").textContent=labels[name];$("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav-item").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+function clock(){const d=new Date();$("localClock").textContent=new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d)+" WIB"}clock();setInterval(clock,1000);
+$("jDate").value=new Date().toLocaleDateString("en-CA");
+function renderJournal(){
+ const filter=$("journalFilter").value;const filtered=trades.filter(t=>filter==="ALL"||(filter==="WIN"?Number(t.pnl)>0:Number(t.pnl)<0));
+ $("journalRows").innerHTML=filtered.length?filtered.slice().reverse().map(t=>'<tr><td>'+escapeHtml(t.date)+'</td><td><b>'+escapeHtml(t.symbol)+'</b></td><td><span class="tag '+(t.side==="BUY"?"green":"red")+'">'+t.side+'</span></td><td class="mono">'+escapeHtml(t.lot)+'</td><td class="mono">'+escapeHtml(t.entry)+' → '+escapeHtml(t.exit)+'</td><td class="mono '+(Number(t.pnl)>=0?"positive":"negative")+'">'+money(t.pnl,t.currency)+' <small>'+t.currency+'</small></td><td><button class="btn danger" data-delete="'+t.id+'" style="padding:5px 7px">×</button></td></tr>').join(""):'<tr><td colspan="7" class="empty">Tidak ada catatan pada filter ini.</td></tr>';
+ const wins=trades.filter(t=>Number(t.pnl)>0).length;const usd=trades.filter(t=>t.currency==="USD").reduce((a,t)=>a+Number(t.pnl),0);const idr=trades.filter(t=>t.currency==="IDR").reduce((a,t)=>a+Number(t.pnl),0);
+ $("statTrades").textContent=trades.length;$("statWin").textContent=(trades.length?(wins/trades.length*100):0).toFixed(1)+"%";$("statUsd").textContent=money(usd,"USD");$("statIdr").textContent=money(idr,"IDR");
+ $("journalRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{trades=trades.filter(t=>t.id!==b.dataset.delete);saveTrades();renderJournal()}));
+}
+$("journalForm").addEventListener("submit",e=>{e.preventDefault();const t={id:String(Date.now()),date:$("jDate").value,symbol:$("jSymbol").value,side:$("jSide").value,lot:$("jLot").value,entry:$("jEntry").value,exit:$("jExit").value,sl:$("jSl").value,tp:$("jTp").value,pnl:$("jPnl").value,currency:$("jCurrency").value,reason:$("jReason").value};trades.push(t);saveTrades();renderJournal();$("journalForm").reset();$("jDate").value=new Date().toLocaleDateString("en-CA");});
+$("journalFilter").addEventListener("change",renderJournal);
+$("clearJournal").addEventListener("click",()=>{if(confirm("Hapus semua catatan jurnal dari browser ini? Tindakan ini tidak dapat dibatalkan.")){trades=[];saveTrades();renderJournal()}});
+async function imageData(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);resolve(c.toDataURL("image/png"))};im.onerror=reject;im.src=url})}
+$("exportPdf").addEventListener("click",async()=>{if(!window.jspdf){alert("Library PDF belum termuat. Periksa koneksi internet.");return}const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});let y=16;try{const logo=await imageData("https://raw.githubusercontent.com/ddaffauzan/daffafx-fundamental-radar/main/assets/daffafx-logo.png");doc.addImage(logo,"PNG",14,9,17,17)}catch(e){}doc.setTextColor(20,20,20);doc.setFontSize(18);doc.setFont("helvetica","bold");doc.text("DAFFAFX  |  TRADING JOURNAL",36,17);doc.setFontSize(9);doc.setFont("helvetica","normal");doc.text("Laporan performa trading pribadi  •  Dicetak: "+new Date().toLocaleString("id-ID"),36,23);y=34;
+ const usd=trades.filter(t=>t.currency==="USD").reduce((a,t)=>a+Number(t.pnl),0),idr=trades.filter(t=>t.currency==="IDR").reduce((a,t)=>a+Number(t.pnl),0),wins=trades.filter(t=>Number(t.pnl)>0).length;
+ doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("Total trade: "+trades.length+"     Win rate: "+(trades.length?(wins/trades.length*100).toFixed(1):"0")+"%     Net USD: "+money(usd,"USD")+"     Net IDR: "+money(idr,"IDR"),14,y);y+=9;
+ const cols=[14,35,58,79,94,119,144,169,194,224];const headers=["Tanggal","Symbol","Side","Lot","Entry","Exit","SL","TP","Profit / Loss","Currency"];doc.setFillColor(25,25,25);doc.rect(14,y-5,268,8,"F");doc.setTextColor(255,255,255);doc.setFontSize(7);headers.forEach((h,i)=>doc.text(h,cols[i],y));y+=8;
+ doc.setTextColor(35,35,35);doc.setFont("helvetica","normal");trades.forEach((t,i)=>{if(y>185){doc.addPage();y=18}if(i%2===0){doc.setFillColor(245,245,245);doc.rect(14,y-5,268,7,"F")}const vals=[t.date,t.symbol,t.side,String(t.lot),String(t.entry),String(t.exit),String(t.sl||"-"),String(t.tp||"-"),money(t.pnl,t.currency),t.currency];vals.forEach((v,j)=>doc.text(doc.splitTextToSize(String(v),j===8?25:20)[0],cols[j],y));y+=7});
+ if(trades.length===0){doc.text("Belum ada data trading.",14,y)}
+ if(trades.some(t=>t.reason)){doc.addPage();y=18;doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("CATATAN & EVALUASI TRADE",14,y);y+=10;trades.forEach(t=>{if(!t.reason)return;if(y>180){doc.addPage();y=18}doc.setFont("helvetica","bold");doc.setFontSize(9);doc.text(t.date+" | "+t.symbol+" | "+t.side+" | "+money(t.pnl,t.currency),14,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(8);const lines=doc.splitTextToSize(t.reason,260);doc.text(lines,14,y);y+=lines.length*4+6})}
+ doc.save("DaffaFX-Trading-Journal-"+new Date().toISOString().slice(0,10)+".pdf")});
+renderJournal();
+
+function pipSpec(symbol){return symbol==="XAUUSD"?{size:0.10,value:10,desc:"DaffaFX custom pip 0,10; contract 100 oz"}:{size:0.10,value:0.10,desc:"Exness BTCUSD pip 0,10; contract 1 BTC"}}
+function calcPriceLevels(){const sym=$("lSymbol").value,side=$("lSide").value,entry=Number($("lEntry").value),pips=$("lPips").value==="custom"?Number($("lCustom").value):Number($("lPips").value);if(!(entry>0&&pips>0)){alert("Masukkan harga entry dan jarak SL yang valid.");return}const size=pipSpec(sym).size,dist=pips*size,sign=side==="BUY"?1:-1,sl=entry-sign*dist;const targets=[1,2,3].map(rr=>entry+sign*dist*rr);$("levelResult").innerHTML='<div class="result-box"><div class="result-label">ENTRY PRICE · '+sym+' · '+side+'</div><div class="result-number">'+fmt(entry, sym==="BTCUSD"?1:2)+'</div><div class="result-sub">Jarak SL: '+pips+' pips = '+fmt(dist,sym==="BTCUSD"?2:2)+' perubahan harga</div></div><div style="margin-top:13px"><div class="level-row"><div class="level-name negative">STOP LOSS</div><div class="level-price negative">'+fmt(sl,sym==="BTCUSD"?2:2)+'</div><div class="level-distance">−'+pips+' pips · RR 1:1</div></div>'+targets.map((v,i)=>'<div class="level-row"><div class="level-name positive">TAKE PROFIT '+(i+1)+'</div><div class="level-price positive">'+fmt(v,sym==="BTCUSD"?2:2)+'</div><div class="level-distance">+'+(pips*(i+1))+' pips · RR 1:'+(i+1)+'</div></div>').join("")+'</div><div class="notice">Level dihitung dari jarak harga berdasarkan pip DaffaFX. Harga aktual dapat terpengaruh spread, slippage, stop level, dan digit simbol broker.</div>'}
+$("calcLevels").addEventListener("click",calcPriceLevels);$("lSymbol").addEventListener("change",()=>{$("pipNotice").textContent=$("lSymbol").value==="XAUUSD"?"XAUUSD: kalkulator memakai konvensi DaffaFX 1 pip = perubahan harga 0,10.":"BTCUSD: memakai spesifikasi Exness 1 pip = perubahan harga 0,10; kontrak standar 1 BTC per lot."});
+let usdIdr=0;
+async function refreshFx(){try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const d=await r.json();if(d&&d.rates&&d.rates.IDR){usdIdr=Number(d.rates.IDR);$("rFx").value=usdIdr.toFixed(2)}}catch(e){if(!$("rFx").value)$("rFx").placeholder="Isi kurs manual jika gagal"}}
+refreshFx();$("refreshFx").addEventListener("click",refreshFx);
+function calcRisk(){const sym=$("rSymbol").value,currency=$("rCurrency").value,balance=Number($("rBalance").value),riskPct=Number($("rRisk").value),sl=Number($("rSl").value),tp=Number($("rTp").value),fx=Number($("rFx").value);if(!(balance>0&&riskPct>0&&riskPct<=100&&sl>0&&tp>0)){alert("Periksa balance, risiko, SL, dan TP.");return}if(currency==="IDR"&&!(fx>0)){alert("Masukkan kurs USD/IDR terlebih dahulu.");return}const s=pipSpec(sym),riskCash=balance*riskPct/100,riskUsd=currency==="IDR"?riskCash/fx:riskCash,lotRaw=riskUsd/(sl*s.value),lot=Math.floor(lotRaw*100)/100,actualLoss=lot*sl*s.value,profit=lot*tp*s.value,rr=tp/sl;const riskDisplay=money(riskCash,currency),lossDisplay=currency==="IDR"?money(actualLoss*fx,"IDR"):money(actualLoss,"USD"),profitDisplay=currency==="IDR"?money(profit*fx,"IDR"):money(profit,"USD");$("riskResult").innerHTML='<div class="result-box"><div class="result-label">RECOMMENDED POSITION SIZE · '+sym+'</div><div class="result-number">'+fmt(lot,2)+' LOT</div><div class="result-sub">Ukuran lot dibulatkan ke bawah ke step 0,01 agar risiko tidak melampaui batas yang ditentukan.</div></div><div class="result-grid"><div class="result-tile"><span>RISIKO MAKSIMUM</span><b>'+riskDisplay+'</b></div><div class="result-tile"><span>ESTIMASI LOSS (SL)</span><b class="negative">'+lossDisplay+'</b></div><div class="result-tile"><span>ESTIMASI PROFIT (TP)</span><b class="positive">'+profitDisplay+'</b></div><div class="result-tile"><span>RISK : REWARD</span><b>1 : '+fmt(rr,2)+'</b></div><div class="result-tile"><span>VALUE / PIP / LOT</span><b>$'+fmt(s.value,2)+'</b></div><div class="result-tile"><span>RISIKO TERPAKAI</span><b>'+fmt(lot*sl*s.value/riskUsd*100,1)+'%</b></div></div><div class="notice">Estimasi belum memasukkan komisi, spread, swap, konversi mata uang akun broker, dan perubahan kontrak. Jika hasil lot = 0, SL terlalu lebar atau risiko terlalu kecil untuk minimum lot broker 0,01.</div>'}
+$("calcRisk").addEventListener("click",calcRisk);
+
+function mdLite(s){let x=escapeHtml(s);x=x.replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h3>$1</h3>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/^[-•] (.*)$/gm,"<li>$1</li>").replace(/(?:<li>.*?<\/li>\n?)+/gs,m=>"<ul>"+m+"</ul>").replace(/\n\n/g,"</p><p>").replace(/\n/g,"<br>");return "<p>"+x+"</p>"}
+$("runAi").addEventListener("click",async()=>{const type=$("aType").value,symbol=$("aSymbol").value,tf=$("aTf").value,price=$("aPrice").value,context=$("aContext").value;const btn=$("runAi");btn.disabled=true;btn.textContent="MENGANALISA...";$("aiStatus").textContent="PROCESSING";$("aiOutput").innerHTML='<div class="loading">✦ AI sedang membaca konteks dan menyusun skenario...</div>';try{const r=await fetch("/api/trading-tools-analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,symbol,timeframe:tf,currentPrice:price,context})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Analisis gagal");$("aiOutput").innerHTML=mdLite(data.analysis||"AI tidak memberikan jawaban.");$("aiStatus").textContent="ANALYSIS READY"}catch(e){$("aiOutput").textContent=e.message;$("aiStatus").textContent="ERROR"}finally{btn.disabled=false;btn.textContent="✦ ANALISA SEKARANG"}});
+$("clearAi").addEventListener("click",()=>{$("aPrice").value="";$("aContext").value="";$("aiOutput").innerHTML='<div class="empty">Pilih jenis analisis dan instrumen, lalu tekan ANALISA SEKARANG.</div>';$("aiStatus").textContent="WAITING FOR INPUT"});
+</script>
+</body></html>
