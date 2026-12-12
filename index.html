@@ -189,7 +189,7 @@ $("calcRisk").addEventListener("click",calcRisk);
 
 function mdLite(source){
  const esc=s=>escapeHtml(s);
- const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
+ const inline=s=>esc(String(s).replace(/\\([*_`#|])/g,"$1").replace(/\\\\/g,"\\")).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
  const lines=String(source||"").replace(/\r/g,"").split("\n");let out="",inList=false,inTable=false,rows=[];
  const closeList=()=>{if(inList){out+="</ul>";inList=false}};
  const flushTable=()=>{if(inTable){out+='<div class="ai-table-wrap"><table class="ai-table">'+rows.map((r,i)=>"<tr>"+r.map(c=>i===0?"<th>"+inline(c)+"</th>":"<td>"+inline(c)+"</td>").join("")+"</tr>").join("")+"</table></div>';rows=[];inTable=false}};
