@@ -65,14 +65,15 @@ button,input,select,textarea{font:inherit}.app-shell{display:flex;min-height:100
     <div class="field"><label>Harga Exit</label><input type="number" id="jExit" step="any" placeholder="Harga close" required></div>
     <div class="field"><label>Stop Loss</label><input type="number" id="jSl" step="any" placeholder="Harga SL"></div>
     <div class="field"><label>Take Profit</label><input type="number" id="jTp" step="any" placeholder="Harga TP"></div>
-    <div class="field"><label>Profit / Loss</label><input type="number" id="jPnl" step="any" placeholder="Masukkan hasil trade" required></div>
+    <div class="field"><label>Hasil Trade</label><select id="jResult" required><option value="PROFIT">Profit</option><option value="LOSS">Loss</option></select></div>
+    <div class="field"><label>Nominal Profit / Loss</label><input type="number" id="jPnlAmount" min="0" step="any" placeholder="Masukkan nominal hasil" required></div>
     <div class="field"><label>Mata Uang</label><select id="jCurrency"><option value="USD">USD ($)</option><option value="IDR">IDR (Rp)</option></select></div>
     <div class="field full"><label>Alasan Entry / Evaluasi Loss</label><textarea id="jReason" placeholder="Contoh: Entry berdasarkan retest order block H1, konfirmasi CHoCH M5. Evaluasi: SL tersentuh karena entry terlalu cepat..." ></textarea></div>
    </div><div class="btn-row"><button class="btn primary" type="submit">＋ Simpan Trade</button><button class="btn ghost" type="reset">Reset Form</button></div></form>
   </div>
   <div class="panel span-7"><div class="panel-head"><div class="panel-title">Riwayat Trading</div><div style="display:flex;gap:7px;align-items:center"><select id="journalFilter" class="btn" style="padding:6px 8px"><option value="ALL">Semua hasil</option><option value="WIN">Profit</option><option value="LOSS">Loss</option></select><button class="btn" id="clearJournal">Hapus Semua</button></div></div>
-   <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Symbol</th><th>Side</th><th>Lot</th><th>Entry → Exit</th><th>Hasil</th><th></th></tr></thead><tbody id="journalRows"><tr><td colspan="7" class="empty">Belum ada trade. Tambahkan catatan pertamamu.</td></tr></tbody></table></div>
-   <div class="notice">Data jurnal disimpan di browser/perangkat ini menggunakan penyimpanan lokal. Gunakan Export PDF secara berkala sebagai backup. Data tidak otomatis tersinkron ke perangkat lain.</div>
+   <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Symbol</th><th>Side</th><th>Lot</th><th>Entry → Exit</th><th>Profit / Loss</th><th></th></tr></thead><tbody id="journalRows"><tr><td colspan="7" class="empty">Belum ada trade. Tambahkan catatan pertamamu.</td></tr></tbody></table></div>
+   <div class="notice">Pilih status Profit atau Loss, lalu isi nominal hasilnya pada kolom terpisah. Data jurnal disimpan di browser/perangkat ini menggunakan penyimpanan lokal. Gunakan Export PDF secara berkala sebagai backup. Data tidak otomatis tersinkron ke perangkat lain.</div>
   </div>
  </div>
 </section>
@@ -163,7 +164,7 @@ function renderJournal(){
  $("statTrades").textContent=trades.length;$("statWin").textContent=(trades.length?(wins/trades.length*100):0).toFixed(1)+"%";$("statUsd").textContent=money(usd,"USD");$("statIdr").textContent=money(idr,"IDR");
  $("journalRows").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>{trades=trades.filter(t=>t.id!==b.dataset.delete);saveTrades();renderJournal()}));
 }
-$("journalForm").addEventListener("submit",e=>{e.preventDefault();const t={id:String(Date.now()),date:$("jDate").value,symbol:$("jSymbol").value,side:$("jSide").value,lot:$("jLot").value,entry:$("jEntry").value,exit:$("jExit").value,sl:$("jSl").value,tp:$("jTp").value,pnl:$("jPnl").value,currency:$("jCurrency").value,reason:$("jReason").value};trades.push(t);saveTrades();renderJournal();$("journalForm").reset();$("jDate").value=new Date().toLocaleDateString("en-CA");});
+$("journalForm").addEventListener("submit",e=>{e.preventDefault();const t={id:String(Date.now()),date:$("jDate").value,symbol:$("jSymbol").value,side:$("jSide").value,lot:$("jLot").value,entry:$("jEntry").value,exit:$("jExit").value,sl:$("jSl").value,tp:$("jTp").value,pnl:(($("jResult").value==="LOSS"?-1:1)*Math.abs(Number($("jPnlAmount").value))),result:$("jResult").value,currency:$("jCurrency").value,reason:$("jReason").value};trades.push(t);saveTrades();renderJournal();$("journalForm").reset();$("jDate").value=new Date().toLocaleDateString("en-CA");});
 $("journalFilter").addEventListener("change",renderJournal);
 $("clearJournal").addEventListener("click",()=>{if(confirm("Hapus semua catatan jurnal dari browser ini? Tindakan ini tidak dapat dibatalkan.")){trades=[];saveTrades();renderJournal()}});
 async function imageData(url){return new Promise((resolve,reject)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);resolve(c.toDataURL("image/png"))};im.onerror=reject;im.src=url})}
