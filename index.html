@@ -191,7 +191,7 @@ function mdLite(source){
  const inline=s=>esc(String(s).replace(/\\([*_`#|])/g,"$1").replace(/\\\\/g,"\\")).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
  const lines=String(source||"").replace(/\r/g,"").split("\n");let out="",inList=false,inTable=false,rows=[];
  const closeList=()=>{if(inList){out+="</ul>";inList=false}};
- const flushTable=()=>{if(inTable){out+='<div class="ai-table-wrap"><table class="ai-table">'+rows.map((r,i)=>"<tr>"+r.map(c=>i===0?"<th>"+inline(c)+"</th>":"<td>"+inline(c)+"</td>").join("")+"</tr>").join("")+"</table></div>';rows=[];inTable=false}};
+ const flushTable=()=>{if(!inTable)return;let html='<div class="ai-table-wrap"><table class="ai-table">';rows.forEach((row,index)=>{html+="<tr>";row.forEach(cell=>{html+=index===0?"<th>"+inline(cell)+"</th>":"<td>"+inline(cell)+"</td>"});html+="</tr>"});out+=html+"</table></div>";rows=[];inTable=false};
  for(const raw of lines){const t=raw.trim();if(!t){closeList();flushTable();continue}
   if(/^\|.*\|$/.test(t)){closeList();const cells=t.split("|").slice(1,-1).map(x=>x.trim());if(cells.every(x=>/^:?-{3,}:?$/.test(x)))continue;inTable=true;rows.push(cells);continue}
   flushTable();
